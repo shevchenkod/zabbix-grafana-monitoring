@@ -1,14 +1,5 @@
 {
-  "__inputs": [
-    {
-      "name": "DS_ZABBIX",
-      "label": "Zabbix",
-      "description": "Zabbix data source (alexanderzobnin-zabbix-datasource)",
-      "type": "datasource",
-      "pluginId": "alexanderzobnin-zabbix-datasource",
-      "pluginName": "Zabbix"
-    }
-  ],
+  "uid": "servers",
   "title": "Servers",
   "tags": [
     "monitoring"
@@ -30,7 +21,7 @@
         "label": "Server",
         "datasource": {
           "type": "alexanderzobnin-zabbix-datasource",
-          "uid": "${DS_ZABBIX}"
+          "uid": "zabbix"
         },
         "query": {
           "queryType": "host",
@@ -62,7 +53,7 @@
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "${DS_ZABBIX}"
+        "uid": "zabbix"
       },
       "targets": [],
       "transparent": true,
@@ -83,7 +74,7 @@
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "${DS_ZABBIX}"
+        "uid": "zabbix"
       },
       "targets": [
         {
@@ -91,7 +82,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"
@@ -120,7 +111,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"
@@ -149,7 +140,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"
@@ -178,7 +169,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"
@@ -207,7 +198,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"
@@ -521,7 +512,7 @@
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "${DS_ZABBIX}"
+        "uid": "zabbix"
       },
       "targets": [],
       "collapsed": false
@@ -538,7 +529,7 @@
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "${DS_ZABBIX}"
+        "uid": "zabbix"
       },
       "targets": [
         {
@@ -546,7 +537,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"
@@ -650,7 +641,7 @@
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "${DS_ZABBIX}"
+        "uid": "zabbix"
       },
       "targets": [
         {
@@ -658,7 +649,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"
@@ -739,7 +730,7 @@
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "${DS_ZABBIX}"
+        "uid": "zabbix"
       },
       "targets": [
         {
@@ -747,7 +738,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"
@@ -828,7 +819,7 @@
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "${DS_ZABBIX}"
+        "uid": "zabbix"
       },
       "targets": [
         {
@@ -836,7 +827,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"
@@ -917,7 +908,7 @@
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "${DS_ZABBIX}"
+        "uid": "zabbix"
       },
       "targets": [
         {
@@ -925,7 +916,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"
@@ -973,7 +964,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"
@@ -1021,7 +1012,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"
@@ -1112,7 +1103,7 @@
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "${DS_ZABBIX}"
+        "uid": "zabbix"
       },
       "targets": [
         {
@@ -1120,7 +1111,7 @@
           "queryType": "5",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Linux servers/"

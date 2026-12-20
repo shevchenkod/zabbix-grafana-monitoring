@@ -9,6 +9,19 @@
 *.crt
 secrets.json
 zbx_secrets.json
+# database dumps and backups - keep them outside the repository
+*.dump
+*.sql
+*.sql.gz
+*.bak
+*.backup
+*.tar
+*.tar.gz
+*.tgz
+*.age
+backup/
+backups/
+
 # python / editor noise
 __pycache__/
 *.pyc

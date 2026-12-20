@@ -37,10 +37,17 @@ printf '%s\n%s\n' "web-01" "$(cat web-01.psk)" | \
   sudo ZBX_PROXY=203.0.113.10:10051 bash deploy/agent/install-agent2.sh
 ```
 
-The script adds the Zabbix 7.0 repository, installs `zabbix-agent2`, sets `Server=127.0.0.1` (no passive checks),
-`ServerActive=<proxy>`, the host name, and writes `/etc/zabbix/zabbix_agent2.d/psk.conf` plus the key file with
-mode 600. If Docker is present the `zabbix` user joins the `docker` group. The PSK comes over stdin so it never
+The script adds the Zabbix 7.0 repository, installs `zabbix-agent2`, leaves `Server=` unset (no passive checks,
+nothing is accepted from outside), sets `ServerActive=<proxy>` and the host name, and writes
+`/etc/zabbix/zabbix_agent2.d/psk.conf` plus the key file with mode 600. The PSK comes over stdin so it never
 lands in the process list or shell history. See `deploy/agent/psk.conf.example` for the resulting config.
+
+Docker monitoring needs the `zabbix` user in the `docker` group. That is off by default because the group is
+root-equivalent on the host. Pass `--docker-group` only on hosts where you accept that.
+
+Active versus passive. Active (used here): the agent connects out to `ServerActive`, `Server=` stays unset, no
+inbound port. Passive: set `Server=<proxy-ip>`, allow TCP 10050 from the proxy, and use the non-active templates.
+Choose one per host; active-only is the safer default.
 
 RHEL-family systems: add the Zabbix 7.0 repository for your release and install `zabbix-agent2`, then use the same
 configuration files.

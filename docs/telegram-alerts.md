@@ -4,13 +4,14 @@ Goal: few messages, each one actionable. A chat that cries wolf gets muted, and 
 
 ## Bot and media type
 
-1. Talk to the bot-creation bot in Telegram, create a bot, keep the token as `<TELEGRAM_BOT_TOKEN>`.
+1. Create a Telegram bot through @BotFather and keep the token as `<TELEGRAM_BOT_TOKEN>`.
 2. Add the bot to a group, send a message, read the group's id from `getUpdates` (a negative number,
    `<CHAT_ID>`). A private chat id works too.
-3. Zabbix, Alerts, Media types, "Telegram" (built in): set the parameters `api_token` to the bot token and
-   `api_chat_id` to the default chat. Parameter names are those of the 7.0 built-in type; older releases used
-   `Token` and `To`.
-4. Users, your user, Media: add Telegram with "Send to" set to `<CHAT_ID>`. Test with the Test button.
+3. Zabbix, Alerts, Media types, "Telegram" (built in): set the parameter `api_token` to the bot token. Leave
+   `api_chat_id` at its default `{ALERT.SENDTO}` so each user's media entry decides where messages go; do not
+   hardcode a chat there. Parameter names are those of the 7.0 built-in type; older releases used `Token` and `To`.
+4. Users, your user, Media: add Telegram with "Send to" set to `<CHAT_ID>`. Other users or teams get their own
+   chat the same way. Test with the Test button.
 
 Keep the token out of tickets and screenshots. Out-of-band scripts such as the watchdog read it from a 600 file.
 

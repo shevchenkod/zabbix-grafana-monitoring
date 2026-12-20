@@ -27,11 +27,20 @@ The navigation bar is an HTML text panel with coloured buttons, the current page
 (server, ESXi host) is placed under the summary table and chosen with a variable. Where a list is long, a multi-select
 variable (default All) filters tables, counters and charts together.
 
-`dashboards/` holds three clean examples: `overview.json`, `servers.json`, `websites.json`. Import them from
-Dashboards, Import, pick your Zabbix data source when asked. They use the stock Linux template item names
-("CPU utilization", "Memory utilization", "FS [/]: Space: Used, in %", "Active agent availability") and the
-items from `scripts/create_website_template.py`. The server variable lists hosts of the group "Linux servers";
-change the group or the regex to match your groups.
+`dashboards/` holds three example dashboards with fixed UIDs: `overview`, `servers`, `websites`. The navigation
+buttons link to `/d/overview`, `/d/servers` and `/d/websites`, so keep the UIDs if you edit them. They refer to the
+data source by the UID `zabbix`, which `deploy/server/grafana-provisioning/datasources/zabbix.yaml` sets.
+
+Two ways to load them:
+
+- Provisioned: the server compose file mounts `dashboards/` and the provider in
+  `grafana-provisioning/dashboards/dashboards.yaml` loads it into a folder called Monitoring.
+- By hand: Dashboards, New, Import, upload each file. The data source must have the UID `zabbix`. If yours has
+  another UID, replace `"uid": "zabbix"` inside the `datasource` objects of the file before importing.
+
+They use the stock Linux template item names ("CPU utilization", "Memory utilization", "FS [/]: Space: Used, in %",
+"Active agent availability") and the items from `scripts/create_website_template.py`. The server variable lists hosts
+of the group "Linux servers"; change the group or the regex to match your groups.
 
 ## Technique notes
 

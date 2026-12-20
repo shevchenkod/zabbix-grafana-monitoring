@@ -23,7 +23,7 @@ you trust, and read results back before you call it done.
 - [ ] PSK generated, stored in the password manager
 - [ ] Agent installed (`deploy/agent/`), service running, no errors in the log
 - [ ] Host created: same name, proxy, PSK identity `psk-<name>`, template "... by Zabbix agent active"
-- [ ] Docker present: cloned active Docker template linked
+- [ ] Docker present: agent installed with `--docker-group` (root-equivalent, decide per host), cloned active Docker template linked
 - [ ] "Active agent availability" green, Latest data filling
 - [ ] Disk action covers it (name match), tags set, Grafana rights refreshed
 

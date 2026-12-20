@@ -1,14 +1,5 @@
 {
-  "__inputs": [
-    {
-      "name": "DS_ZABBIX",
-      "label": "Zabbix",
-      "description": "Zabbix data source (alexanderzobnin-zabbix-datasource)",
-      "type": "datasource",
-      "pluginId": "alexanderzobnin-zabbix-datasource",
-      "pluginName": "Zabbix"
-    }
-  ],
+  "uid": "websites",
   "title": "Websites",
   "tags": [
     "monitoring"
@@ -38,7 +29,7 @@
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "${DS_ZABBIX}"
+        "uid": "zabbix"
       },
       "targets": [],
       "transparent": true,
@@ -59,7 +50,7 @@
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "${DS_ZABBIX}"
+        "uid": "zabbix"
       },
       "targets": [
         {
@@ -67,7 +58,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Websites/"
@@ -96,7 +87,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Websites/"
@@ -125,7 +116,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Websites/"
@@ -154,7 +145,7 @@
           "queryType": "0",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Websites/"
@@ -434,7 +425,7 @@
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
-        "uid": "${DS_ZABBIX}"
+        "uid": "zabbix"
       },
       "targets": [
         {
@@ -442,7 +433,7 @@
           "queryType": "5",
           "datasource": {
             "type": "alexanderzobnin-zabbix-datasource",
-            "uid": "${DS_ZABBIX}"
+            "uid": "zabbix"
           },
           "group": {
             "filter": "/Websites/"

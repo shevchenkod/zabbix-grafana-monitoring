@@ -43,7 +43,7 @@ case "$mode" in
     # name servers: "Name Server:"/"nserver:" lines, plus indented continuation lines after "nameservers:" (.pl)
     ns=$(printf '%s\n' "$out" | awk 'tolower($0)~/^[ \t]*(name server|nserver|nameserver|nameservers|name servers|dns)[ \t]*:/{v=$0;sub(/^[^:]*:[ \t]*/,"",v);if(v!="")print v;f=1;next} f&&/^[ \t]+[A-Za-z0-9.-]+\./{print;next} {f=0}' \
          | awk '{print tolower($1)}' | sed 's/\.$//' | grep -E '^[a-z0-9-]+(\.[a-z0-9-]+)+$' | sort -u | paste -sd, - | sed 's/,/, /g')
-    [ -z "$ns" ] && ns=$(rdap '.nameservers[]?.ldhName' | tr 'A-Z' 'a-z' | sed 's/\.$//' | sort -u | paste -sd, - | sed 's/,/, /g')
+    [ -z "$ns" ] && ns=$(rdap '.nameservers[]?.ldhName' | tr '[:upper:]' '[:lower:]' | sed 's/\.$//' | sort -u | paste -sd, - | sed 's/,/, /g')
     jq -cn --argjson c "${cr:-0}" --argjson e "${ex:-0}" --argjson n "$days" --arg r "$reg" --arg s "$ns" \
        '{created:$c,expires:$e,days:$n,registrar:$r,ns:$s}' ;;
   *) t=$(date_ts "$EXP" expiration); [ -n "$t" ] && echo $(( (t - $(date +%s)) / 86400 )) || echo -1 ;;

@@ -3,12 +3,22 @@
 # stdin, line 1 = Hostname (must match the host name in Zabbix), line 2 = PSK (hex).
 # The PSK is read from stdin so it never appears in the process list or shell history.
 #   printf '%s\n%s\n' "web-01" "$(cat web-01.psk)" | sudo ZBX_PROXY=203.0.113.10:10051 bash install-agent2.sh
+# Option --docker-group adds the zabbix user to the docker group (needed for Docker monitoring).
+# WARNING: docker group membership is root-equivalent on that host. It is off by default.
 set -euo pipefail
+ADD_DOCKER_GROUP=0
+for a in "$@"; do
+  case "$a" in
+    --docker-group) ADD_DOCKER_GROUP=1 ;;
+    *) echo "unknown option: $a" >&2; exit 2 ;;
+  esac
+done
 : "${ZBX_PROXY:?set ZBX_PROXY=<proxy-ip>:10051}"
 read -r HN; read -r PSK
 HN=${HN%$'\r'}; PSK=${PSK%$'\r'}                # strip CR if the input came from Windows
 [ -n "$HN" ] && [ "${#PSK}" -ge 32 ] || { echo "need hostname and a PSK of at least 32 hex chars" >&2; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
+# shellcheck source=/dev/null
 . /etc/os-release
 
 if ! dpkg -l zabbix-agent2 2>/dev/null | grep -q '^ii'; then
@@ -23,8 +33,9 @@ fi
 
 C=/etc/zabbix/zabbix_agent2.conf
 cp -n "$C" "$C.orig"
-# Server=127.0.0.1 disables passive checks; the agent only talks out to ServerActive
-sed -i -E "s|^Server=.*|Server=127.0.0.1|; s|^ServerActive=.*|ServerActive=${ZBX_PROXY}|; s|^Hostname=.*|Hostname=${HN}|" "$C"
+# Active-only: leave Server= unset (commented out) so the agent accepts no incoming checks at all.
+# For passive checks (proxy polls the agent) set Server=<proxy-ip> and allow TCP 10050 from it instead.
+sed -i -E "s|^Server=.*|# Server= (unset: active-only agent)|; s|^ServerActive=.*|ServerActive=${ZBX_PROXY}|; s|^Hostname=.*|Hostname=${HN}|" "$C"
 
 umask 077
 printf '%s\n' "$PSK" > /etc/zabbix/agent.psk
@@ -40,8 +51,15 @@ TLSPSKIdentity=psk-${HN}
 TLSPSKFile=/etc/zabbix/agent.psk
 EOF
 
-# Docker monitoring needs access to the socket
-command -v docker >/dev/null && usermod -aG docker zabbix || true
+# Docker monitoring needs access to the socket. Opt-in only: docker group = root-equivalent.
+if [ "$ADD_DOCKER_GROUP" = 1 ]; then
+  if command -v docker >/dev/null; then
+    usermod -aG docker zabbix
+    echo "WARNING: zabbix user added to the docker group (root-equivalent on this host)" >&2
+  else
+    echo "docker not installed, --docker-group ignored" >&2
+  fi
+fi
 
 systemctl enable zabbix-agent2 >/dev/null 2>&1
 systemctl restart zabbix-agent2

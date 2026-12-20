@@ -17,12 +17,18 @@ Set-Content -Path $pskFile -Value $Psk -NoNewline -Encoding ascii
 icacls $pskFile /inheritance:r /grant:r "SYSTEM:(R)" "Administrators:(F)" | Out-Null
 
 $args = @('/i', "`"$Msi`"", '/qn',
-  "SERVER=127.0.0.1", "SERVERACTIVE=$Proxy", "HOSTNAME=$HostName",
+  "SERVERACTIVE=$Proxy", "HOSTNAME=$HostName",
   'TLSCONNECT=psk', 'TLSACCEPT=psk', "TLSPSKIDENTITY=psk-$HostName", "TLSPSKFILE=`"$pskFile`"",
   'ENABLEPATH=1')
 $p = Start-Process msiexec.exe -ArgumentList $args -Wait -PassThru
 if ($p.ExitCode -ne 0) { throw "msiexec failed: $($p.ExitCode)" }
 
+# Active-only: make sure no Server= line is left, so the agent accepts no incoming checks
+$conf = Join-Path $dir 'zabbix_agent2.conf'
+if (Test-Path $conf) {
+  (Get-Content $conf) -replace '^Server=.*', '# Server= (unset: active-only agent)' | Set-Content $conf -Encoding ascii
+  Restart-Service 'Zabbix Agent 2'
+}
 Start-Sleep 3
 Get-Service 'Zabbix Agent 2' | Select-Object Name, Status
 Get-Content (Join-Path $dir 'zabbix_agent2.log') -Tail 10 -ErrorAction SilentlyContinue

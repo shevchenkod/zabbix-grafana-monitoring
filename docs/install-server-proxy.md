@@ -92,8 +92,12 @@ A daily config-only dump is cheap and enough to rebuild the setup (history is di
 
 ```bash
 docker compose exec -T postgres pg_dump -U zabbix -Fc \
-  --exclude-table-data='history*' --exclude-table-data='trends*' zabbix > zabbix-config.dump
+  --exclude-table-data='history*' --exclude-table-data='trends*' zabbix > /var/backups/zabbix/zabbix-config.dump
 ```
+
+Write dumps outside this repository (the example uses `/var/backups/zabbix`). A dump holds host names, macros and
+secrets stored in the database. The `.gitignore` blocks `*.dump`, `*.sql` and common backup names as a second line
+of defence, not as a plan.
 
 Add the Grafana volume and the compose directory, encrypt, copy off the host, keep a week locally and a month
 remotely. Prove the backup by restoring it into a scratch database and comparing the host and item counts.
