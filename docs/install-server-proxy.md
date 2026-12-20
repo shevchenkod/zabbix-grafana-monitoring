@@ -41,10 +41,16 @@ Keep Docker logs bounded (the compose file sets `max-size`) and journald at a fe
 
 The proxy runs in the network the checks must originate from. Customers who restrict access allow this one IP.
 
+The container runs as the unprivileged `zabbix` user. Give its group read access to the key and keep everyone
+else out. In the official Alpine images that user is uid 1997, gid 1995; confirm with
+`docker run --rm --entrypoint id zabbix/zabbix-proxy-sqlite3:alpine-7.0.32`.
+
 ```bash
 cd deploy/proxy
-mkdir -p enc && openssl rand -hex 32 > enc/proxy.psk
-chmod 750 enc && chmod 644 enc/proxy.psk      # readable by the container user
+mkdir -p enc
+openssl rand -hex 32 > enc/proxy.psk
+sudo chown -R root:1995 enc            # group = the container's zabbix group
+sudo chmod 750 enc && sudo chmod 640 enc/proxy.psk
 ```
 
 In Zabbix: Administration, Proxies, Create proxy.

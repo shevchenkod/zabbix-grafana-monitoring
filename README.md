@@ -1,100 +1,116 @@
-# zabbix-grafana-monitoring
+<div align="center">
+
+# 📡 Zabbix + Grafana Monitoring
+
+**Distributed monitoring for mixed infrastructure, with encrypted agents and Telegram alerts that are worth reading.**
+
+![Zabbix](https://img.shields.io/badge/Zabbix-7.0_LTS-D40000?style=for-the-badge&logo=zabbix&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-12-F46800?style=for-the-badge&logo=grafana&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?style=for-the-badge&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Telegram](https://img.shields.io/badge/Alerts-Telegram-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)
+[![CI](https://img.shields.io/github/actions/workflow/status/shevchenkod/zabbix-grafana-monitoring/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/shevchenkod/zabbix-grafana-monitoring/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
+
+</div>
+
+<div align="center">
+
+| 📊 **3** example dashboards | 🐍 **6** Python scripts | 📘 **8** runbooks | 🛡 **1** external watchdog | 🔐 **PSK** on every agent |
+|:-:|:-:|:-:|:-:|:-:|
+
+</div>
+
+---
+
+## 🎯 What this is
 
 A practical kit for watching a mixed estate from one place: Linux and Windows servers, ESXi hosts, websites and
-TLS certificates, domain expiry, network devices, and the odd GSM gateway or PBX. Zabbix 7.0 LTS does the
-collecting, Grafana 12 shows it, Telegram carries the alerts that matter.
+TLS certificates, domain expiry, network devices and the odd GSM gateway or PBX. Zabbix 7.0 LTS collects,
+Grafana 12 shows, Telegram carries the alerts that matter.
 
-It is based on a setup that runs in production for a small managed-services practice. Names, addresses and
-secrets have been replaced with placeholders. The files are reference material and starting points, not a
-one-command installer: read them, adapt them, test them on a lab server first.
+It is based on a real setup. Names, addresses and secrets are replaced with placeholders, and the files are
+reference material and starting points rather than a one-command installer. Read them, adapt them, test them on
+a lab server first.
 
-## What it covers
+| Area | What you get |
+|---|---|
+| Server and proxy | Docker Compose for Zabbix, PostgreSQL and Grafana; a proxy in a separate network |
+| Agents | zabbix-agent2 on Linux and Windows, active-only, one PSK per host |
+| ESXi / vSphere | VMware template with a read-only account, and how to read the numbers |
+| Websites | availability, TLS days and chain, domain expiry, DNS, ping, from one template |
+| Devices | ping, TCP, web UI checks, and a pattern for gear that only has an API |
+| Grafana | overview, per-server cards, summary tables, navigation, fixed dashboard UIDs |
+| Alerts | Telegram message format, severity routing, and a watchdog for the monitor itself |
 
-- Zabbix server and a Zabbix proxy in a separate network, so every agentless check leaves from one source IP
-- zabbix-agent2 on Linux and Windows, active-only, one PSK per host
-- ESXi / vSphere hosts through the VMware template and a read-only account
-- Websites: availability, response, TLS certificate days and chain, domain registration expiry, DNS, ping
-- Network devices and other gear: ping, TCP ports, web UI checks, custom checks for devices that have an API
-- Grafana dashboards on the Zabbix data source: overview, per-server cards, summary tables, navigation
-- Telegram alerts with a readable message, severity-based routing and a watchdog that watches the monitor itself
-
-## Architecture
+## 🏗️ Architecture
 
 ```mermaid
 graph TB
     subgraph CORE["🧭 Monitoring core"]
-        ZS["Zabbix server and web"]
+        ZS["Zabbix server<br/>and web"]
         DB[("PostgreSQL")]
-        GF["Grafana 12 and Zabbix plugin"]
+        GF["Grafana 12<br/>Zabbix plugin"]
         ZS --> DB
-        GF -->|"API, read-only token"| ZS
+        GF -->|"read-only API token"| ZS
     end
 
     subgraph EDGE["🛰 Proxy network"]
-        PX["Zabbix proxy, active, PSK"]
-        CK["Checker agent2: SSL, whois, custom scripts"]
+        PX["Zabbix proxy<br/>active, PSK"]
+        CK["Checker agent2<br/>SSL, whois, scripts"]
         PX --- CK
     end
 
     subgraph HOSTS["🖥 Servers"]
-        LA["Linux agent2, PSK"]
-        WA["Windows agent2, PSK"]
+        LA["Linux agent2"]
+        WA["Windows agent2"]
     end
 
     subgraph TARGETS["🌐 Agentless targets"]
-        WEB["Websites and certificates"]
-        ESX["ESXi / vCenter"]
-        NET["Network devices, GSM, PBX"]
+        WEB["Websites, certs"]
+        ESX["ESXi, vCenter"]
+        NET["Network gear,<br/>GSM, PBX"]
+    end
+
+    subgraph ALERTS["📣 Alerts"]
+        TG["Telegram"]
+        WD["Watchdog<br/>outside Zabbix"]
     end
 
     PX -->|"10051, PSK"| ZS
     LA -->|"10051, active, PSK"| PX
     WA -->|"10051, active, PSK"| PX
-    PX -.->|"HTTP, ICMP, TCP, SDK"| WEB
-    PX -.->|"HTTPS SDK"| ESX
+    PX -.->|"HTTP, ICMP, TCP"| WEB
+    PX -.->|"SDK over HTTPS"| ESX
     PX -.->|"ping, TCP, HTTP"| NET
-
-    subgraph ALERTS["📣 Alerts"]
-        TG["Telegram"]
-        WD["Watchdog, outside Zabbix"]
-    end
-
-    ZS -->|"actions by severity and tag"| TG
+    ZS -->|"actions by severity, tag"| TG
     WD -.->|"checks server, web, Grafana"| ZS
     WD -->|"direct to Bot API"| TG
 ```
 
-Why a proxy: customers allow one known IP instead of the monitoring server, the checks keep running (and are
-buffered) when the link to the server is down, and the server never needs inbound access to a customer network.
+## 🧠 Three engineering decisions
 
-## Components and versions
+| Decision | Why |
+|---|---|
+| **Everything agentless leaves from one proxy** | Customers allow one known IP instead of the monitoring server. Checks keep running and are buffered when the link to the server is down, and the server never needs inbound access to a customer network. |
+| **Quiet by design** | Three failures in a row before a site is down, non-overlapping Warning and High ranges, only High and above plus explicitly tagged triggers reach the chat, and one message per problem with the real error in it. |
+| **The monitor is monitored from outside** | A watchdog on another host checks the Zabbix web UI, the trapper port and Grafana, and talks to Telegram directly. When Zabbix or its database dies, something other than Zabbix says so. |
 
-Target versions:
+## 🧱 Components and versions
+
+Target versions, the ones the files are written against. A clean-install run on exactly these versions has not
+yet been recorded here.
 
 | Part | Version | Notes |
 |---|---|---|
-| Zabbix server, web, proxy | 7.0 LTS (proxy pinned 7.0.32) | target, official `alpine-7.0.x` images |
-| Zabbix agent2 | 7.0 | target, active only, PSK |
-| PostgreSQL | 16 | target, Zabbix database |
-| Grafana OSS | 12.x (compose pins 12.4.3) | target |
-| Grafana Zabbix app | 6.9.1 | target, pinned in the compose file |
+| Zabbix server, web, proxy | 7.0 LTS (proxy pinned 7.0.32) | official `alpine-7.0.x` images |
+| Zabbix agent2 | 7.0 | active only, PSK |
+| PostgreSQL | 16 | Zabbix database |
+| Grafana OSS | 12.x (compose pins 12.4.3) | provisioned data source |
+| Grafana Zabbix app | 6.9.1 | pinned in the compose file |
 | Telegram | Bot API | built-in Zabbix media type |
-| Docker and Compose | current | server and proxy are containers |
 
-These are target versions, the ones the files are written against. A clean-install run on exactly these
-versions has not yet been recorded here.
-
-## Repository layout
-
-```text
-docs/         install, agents, ESXi, websites, devices, Telegram, Grafana, onboarding checklist
-deploy/       compose files, agent installers (Linux, Windows), watchdog, checker scripts
-templates/    Telegram message templates (subject and body for problem and recovery)
-scripts/      Zabbix API scripts: website template, add a site, disk alert action, Grafana rights
-dashboards/   example Grafana dashboards (import with the Zabbix data source)
-```
-
-## Quick start
+## 🚀 Quick start
 
 1. Server: copy `deploy/server/env.example` to `.env`, fill it in, `docker compose up -d`. Put a TLS reverse proxy
    with an IP allowlist in front. Details in `docs/install-server-proxy.md`.
@@ -102,13 +118,13 @@ dashboards/   example Grafana dashboards (import with the Zabbix data source)
 3. First server: generate a PSK, run `deploy/agent/install-agent2.sh`, create the host with the same name and the
    PSK identity, link "Linux by Zabbix agent active". See `docs/agent2-psk.md`.
 4. Websites: `python scripts/create_website_template.py` once, then `scripts/add_website_host.py` per site.
-5. Telegram: create the bot, set up the media type, load `templates/telegram/`, create the two actions.
+5. Telegram: create the bot, enable the media type, load `templates/telegram/`, create the two actions.
    See `docs/telegram-alerts.md`.
-6. Grafana: provisioning is in `deploy/server/grafana-provisioning`; import the files from `dashboards/`.
+6. Grafana: provisioning in `deploy/server/grafana-provisioning` loads the files from `dashboards/`.
 
 The scripts read `ZABBIX_URL` and `ZABBIX_TOKEN` from the environment and never write secrets to disk.
 
-## What a good alert looks like
+## 🔔 What a good alert looks like
 
 One message, one problem, enough to decide without opening anything:
 
@@ -127,39 +143,47 @@ Site is DOWN: Shop - example.com
 🔗 Incident: https://zabbix.example.com/tr_events.php?triggerid=1234&eventid=5678
 ```
 
-And when it clears, a short message with start, end and duration. Properties worth keeping:
+When it clears, a short message follows with start, end and duration. Properties worth keeping:
 
 - the subject names the severity and the host, not a blanket "DOWN" (an expiring certificate is not an outage)
 - the detail line carries the real error, taken from the web scenario
-- only High and above, plus triggers explicitly tagged `notify=telegram`, reach the chat
+- only High and above, plus triggers tagged `notify=telegram`, reach the chat
 - three failed runs in a row before a site is declared down, so one dropped packet does not page anyone
 
-More in `docs/telegram-alerts.md`, including why a VM at 97 percent disk or RAM may be perfectly healthy.
+`docs/telegram-alerts.md` also explains why a VM at 97 percent disk or RAM may be perfectly healthy.
 
-## Screenshots
+## 📂 Repository layout
 
-Example screenshots (overview dashboard, servers table, a server card, websites table, a Telegram alert) will be
-added to `docs/screenshots/`.
+```text
+docs/         install, agents, ESXi, websites, devices, Telegram, Grafana, onboarding checklist
+deploy/       compose files, agent installers (Linux, Windows), watchdog, checker scripts
+templates/    Telegram message templates (subject and body for problem and recovery)
+scripts/      Zabbix API scripts: website template, add a site, disk alert action, Grafana rights
+dashboards/   three example Grafana dashboards with fixed UIDs
+```
 
-## Documentation
+## 📚 Documentation
 
-- [Server and proxy installation](docs/install-server-proxy.md)
-- [Agent2 with PSK, Linux and Windows](docs/agent2-psk.md)
-- [ESXi and vSphere](docs/esxi.md)
-- [Websites, certificates and domains](docs/websites-and-certs.md)
-- [Network devices, GSM modules and other gear](docs/network-and-devices.md)
-- [Telegram alerts](docs/telegram-alerts.md)
-- [Grafana dashboards](docs/grafana-dashboards.md)
-- [Onboarding checklist](docs/onboarding-checklist.md)
+| Topic | File |
+|---|---|
+| Server and proxy installation | [docs/install-server-proxy.md](docs/install-server-proxy.md) |
+| Agent2 with PSK, Linux and Windows | [docs/agent2-psk.md](docs/agent2-psk.md) |
+| ESXi and vSphere | [docs/esxi.md](docs/esxi.md) |
+| Websites, certificates and domains | [docs/websites-and-certs.md](docs/websites-and-certs.md) |
+| Network devices, GSM modules, PBX | [docs/network-and-devices.md](docs/network-and-devices.md) |
+| Telegram alerts | [docs/telegram-alerts.md](docs/telegram-alerts.md) |
+| Grafana dashboards | [docs/grafana-dashboards.md](docs/grafana-dashboards.md) |
+| Onboarding checklist | [docs/onboarding-checklist.md](docs/onboarding-checklist.md) |
 
-## Limitations
+## ⚠️ Limitations
 
-- The Python scripts and compose files are adapted from working originals but were not re-run after cleaning
-  them up. Treat them as reviewed examples and test in a lab.
-- Three example dashboards are included. The production dashboards are generated by a much larger script tied
-  to one environment, so they are not part of this repository.
+- The Python scripts and compose files are adapted from working originals but were not re-run after cleaning them
+  up. CI checks syntax, shell lint, JSON, Compose files, Markdown and secrets, not a live deployment. Treat the
+  files as reviewed examples and test them in a lab.
+- Three example dashboards are included. The dashboards I use day to day come from a much larger generator tied to
+  one environment, so they are not part of this repository.
 - Zabbix 7.0 is assumed throughout. Item and trigger names follow the stock 7.0 templates.
 
-## License
+## 📄 License
 
 MIT, see [LICENSE](LICENSE).

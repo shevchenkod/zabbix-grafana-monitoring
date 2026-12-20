@@ -97,34 +97,37 @@ def main():
     have_trig = {(t["description"], int(t["priority"])): t["triggerid"]
                  for t in z.api("trigger.get", {"templateids": tid, "output": ["triggerid", "description", "priority"]})}
 
-    def trig(desc, expr, prio, depends_on=None, **kw):
+    def trig(desc, expr, prio, **kw):
         if (desc, prio) in have_trig:
             return have_trig[(desc, prio)]
-        params = {"description": desc, "expression": expr, "priority": prio, **kw}
-        if depends_on:
-            params["dependencies"] = [{"triggerid": depends_on}]
-        tr = z.api("trigger.create", params)["triggerids"][0]
+        tr = z.api("trigger.create", {"description": desc, "expression": expr, "priority": prio, **kw})["triggerids"][0]
         have_trig[(desc, prio)] = tr
         created.append(f"trigger {desc} ({prio})")
         return tr
 
     p = f"/{T}/"
+    # "3 in a row" is written as count(...,#3,...)=3. min()/max() over #3 would also fire on the first sample
+    # of a new host, when fewer than three values exist yet.
     # opdata trick: the second item in the expression makes {ITEM.LASTVALUE2} (the scenario error) available to messages
     trig("Site is DOWN: {HOST.NAME}",
-         f"min({p}web.test.fail[Availability],#3)>0 and length(last({p}web.test.error[Availability]))>=0", 4,
+         f'count({p}web.test.fail[Availability],#3,"gt",0)=3 and length(last({p}web.test.error[Availability]))>=0', 4,
          opdata="{ITEM.LASTVALUE2}", comments="3 consecutive failed runs (about 3 minutes).", tags=[check("http"), TAG_NOTIFY])
-    hi = trig("SSL expires in {ITEM.LASTVALUE}: {HOST.NAME}", f"last({p}ssl.days.left)<{{$SSL.HIGH}}", 4, tags=[check("ssl"), TAG_NOTIFY])
-    trig("SSL expires in {ITEM.LASTVALUE}: {HOST.NAME}", f"last({p}ssl.days.left)<{{$SSL.WARN}}", 2,
-         depends_on=hi, tags=[check("ssl"), TAG_NOTIFY])
+    # Warning and High ranges do not overlap, so crossing the High threshold closes the Warning problem
+    # by itself (a trigger dependency would not do that).
+    ssl = f"last({p}ssl.days.left)"
+    trig("SSL expires in {ITEM.LASTVALUE}: {HOST.NAME}", f"{ssl}<{{$SSL.HIGH}}", 4, tags=[check("ssl"), TAG_NOTIFY])
+    trig("SSL expires in {ITEM.LASTVALUE}: {HOST.NAME}", f"{ssl}>={{$SSL.HIGH}} and {ssl}<{{$SSL.WARN}}", 2, tags=[check("ssl"), TAG_NOTIFY])
     trig("SSL certificate invalid ({ITEM.LASTVALUE}): {HOST.NAME}", f'last({p}ssl.validation)<>"valid"', 3, tags=[check("ssl"), TAG_NOTIFY])
     trig("SSL: no certificate data for 25h: {HOST.NAME}",
          f"nodata({p}web.certificate.get[{{$SITE.HOST}},{{$SSL.PORT}}],25h)=1", 1, tags=[check("ssl")])
+    # domain days: -9999 = unknown (reserved, see domain-expiry.sh), negative above that = already expired
     days = f"last({p}domain.expiry.days[{{$SITE.DOMAIN}}])"
-    dh = trig("Domain expires in {ITEM.LASTVALUE}: {$SITE.DOMAIN}", f"{days}>=0 and {days}<{{$DOMAIN.HIGH}}", 4, tags=[check("domain"), TAG_NOTIFY])
-    trig("Domain expires in {ITEM.LASTVALUE}: {$SITE.DOMAIN}", f"{days}>=0 and {days}<{{$DOMAIN.WARN}}", 2,
-         depends_on=dh, tags=[check("domain"), TAG_NOTIFY])
-    trig("Cannot determine domain expiry: {$SITE.DOMAIN}", f"max({p}domain.expiry.days[{{$SITE.DOMAIN}}],#3)=-1", 1, tags=[check("domain")])
-    trig("DNS does not resolve: {$SITE.HOST}", f"max({p}net.dns[,{{$SITE.HOST}},A,2,2],#3)=0", 4, tags=[check("dns")])
+    trig("Domain EXPIRED ({ITEM.LASTVALUE} d): {$SITE.DOMAIN}", f"{days}>-9999 and {days}<0", 4, tags=[check("domain"), TAG_NOTIFY])
+    trig("Domain expires in {ITEM.LASTVALUE}: {$SITE.DOMAIN}", f"{days}>=0 and {days}<{{$DOMAIN.HIGH}}", 4, tags=[check("domain"), TAG_NOTIFY])
+    trig("Domain expires in {ITEM.LASTVALUE}: {$SITE.DOMAIN}", f"{days}>={{$DOMAIN.HIGH}} and {days}<{{$DOMAIN.WARN}}", 2, tags=[check("domain"), TAG_NOTIFY])
+    trig("Cannot determine domain expiry: {$SITE.DOMAIN}",
+         f'count({p}domain.expiry.days[{{$SITE.DOMAIN}}],#3,"eq",-9999)=3', 1, tags=[check("domain")])
+    trig("DNS does not resolve: {$SITE.HOST}", f'count({p}net.dns[,{{$SITE.HOST}},A,2,2],#3,"eq",0)=3', 4, tags=[check("dns")])
     trig("Ping: no answer for 3 min: {$SITE.HOST}", f"max({p}icmpping[{{$SITE.HOST}},3],3m)=0 and {{$PING.ALERT}}=1", 2, tags=[check("ping")])
 
     print("created now:" if created else "nothing missing, template is complete")

@@ -11,7 +11,7 @@ is always the same one that customers allow.
 | Response time | web scenario items | graph only |
 | TLS certificate days left | `web.certificate.get` on the checker agent, dependent items | Warning below 21, High below 7 |
 | TLS chain validity, issuer | same raw item | Average when not "valid" |
-| Domain expiry | `domain-expiry.sh` (whois, RDAP fallback) on the checker agent | Warning below 45, High below 25 |
+| Domain expiry | `domain-expiry.sh` (whois, RDAP fallback) on the checker agent | Warning below 45, High below 25 and when expired |
 | DNS | `net.dns` A record | High after 3 failures |
 | Ping, loss, latency | simple ICMP checks | Warning, can be disabled per host |
 
@@ -68,8 +68,9 @@ Items that time out. whois can take 20 seconds. The default item timeout is 3 se
 slow items (Zabbix 7.0 allows it per item).
 
 Registrars differ. `domain-expiry.sh` normalises dates from many whois formats and falls back to RDAP for TLDs
-without a whois server. Result -1 means "could not determine", which raises an Information-level trigger, not
-a page.
+without a whois server. The value -9999 is reserved for "could not determine" (three samples in a row raise an Information-level
+trigger, not a page). A negative number above that means the domain has already expired, and that has its own
+High trigger.
 
 ## Alert wording
 
@@ -77,7 +78,12 @@ The Telegram subject uses the severity, so an expiring domain does not read like
 trigger name says the real reason, for example `Domain expires in 19 d: example.com`. When forwarding such
 alerts to a customer, say what it is.
 
-## Trigger dependencies
+## Warning and High thresholds
 
-The Warning SSL and domain triggers depend on the High ones, so crossing the High threshold replaces the Warning
-instead of adding a second message.
+The Warning and High ranges do not overlap (for example SSL: Warning from 7 to under 21 days, High under 7).
+A trigger dependency would not do this job: it only suppresses the dependent problem when it is created and does
+not close a Warning that is already open. With separate ranges the Warning recovers when the High one fires, so
+the chat gets one escalation, not two open problems.
+
+"Three in a row" is written as `count(...,#3,"gt",0)=3`. A `min()` or `max()` over the last three values would
+also match the very first sample of a new host, when fewer than three values exist.

@@ -33,7 +33,7 @@ you trust, and read results back before you call it done.
 - [ ] `add_website_host.py` with the right codes (`200-399` for redirect-only, add 403 only when verified)
 - [ ] Behind a CDN: origin certificate check added for your own servers
 - [ ] Hosts that drop ICMP: `{$PING.ALERT}` set to 0
-- [ ] After two minutes: status up, SSL days, domain days all have values (domain -1 means unknown)
+- [ ] After two minutes: status up, SSL days, domain days all have values (domain -9999 means unknown)
 - [ ] Warning triggers that must reach Telegram carry `notify=telegram`
 
 ## New ESXi host

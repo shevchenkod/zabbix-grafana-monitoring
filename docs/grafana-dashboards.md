@@ -16,7 +16,7 @@ One folder, a handful of dashboards, the same navigation bar on top of each.
 
 | Dashboard | Content |
 |---|---|
-| Overview | counters (servers up, sites up), open problems sorted by severity |
+| Overview | one status tile per server, count of websites up, open problems sorted by severity |
 | Servers | summary table of all servers first, then the selected server's card |
 | Websites | table with status, SSL days, domain days, ping; open problems |
 | Domains and SSL | the expiry register, sorted by days left |

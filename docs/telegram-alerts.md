@@ -7,7 +7,8 @@ Goal: few messages, each one actionable. A chat that cries wolf gets muted, and 
 1. Create a Telegram bot through @BotFather and keep the token as `<TELEGRAM_BOT_TOKEN>`.
 2. Add the bot to a group, send a message, read the group's id from `getUpdates` (a negative number,
    `<CHAT_ID>`). A private chat id works too.
-3. Zabbix, Alerts, Media types, "Telegram" (built in): set the parameter `api_token` to the bot token. Leave
+3. Zabbix, Alerts, Media types, "Telegram" (built in). It ships disabled: tick Enabled and save. Set the
+   parameter `api_token` to the bot token. Leave
    `api_chat_id` at its default `{ALERT.SENDTO}` so each user's media entry decides where messages go; do not
    hardcode a chat there. Parameter names are those of the 7.0 built-in type; older releases used `Token` and `To`.
 4. Users, your user, Media: add Telegram with "Send to" set to `<CHAT_ID>`. Other users or teams get their own
@@ -61,7 +62,8 @@ fires when the proxy host itself is gone.
 ## Avoiding noise
 
 - Require several consecutive failures (`min(...,#3)`) instead of reacting to a single sample.
-- Use trigger dependencies: Warning depends on High, service checks depend on the host being up.
+- Keep Warning and High ranges separate so the Warning closes when High fires; use trigger dependencies for
+  real cause and effect, such as service checks depending on the host being up.
 - Do not alert on "no data" for things that run hourly unless the window is a full day.
 - Use maintenance windows for planned work; set "pause suppressed" on actions.
 - Repeat unresolved problems at most hourly (escalation step of 1h) and send the recovery.

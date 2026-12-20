@@ -340,6 +340,21 @@
             },
             "properties": [
               {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "-9999": {
+                        "text": "unknown",
+                        "color": "#8e8e8e",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              {
                 "id": "thresholds",
                 "value": {
                   "mode": "absolute",
@@ -350,7 +365,7 @@
                     },
                     {
                       "color": "red",
-                      "value": 0
+                      "value": -9998
                     },
                     {
                       "color": "orange",

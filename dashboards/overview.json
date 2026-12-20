@@ -41,11 +41,11 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Servers up",
+      "title": "Server status (one tile per server)",
       "gridPos": {
         "x": 0,
         "y": 2,
-        "w": 6,
+        "w": 12,
         "h": 4
       },
       "datasource": {
@@ -93,7 +93,7 @@
         },
         "colorMode": "background",
         "graphMode": "none",
-        "textMode": "auto",
+        "textMode": "value_and_name",
         "orientation": "auto",
         "justifyMode": "center",
         "text": {
@@ -110,8 +110,16 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "#8e8e8e",
                 "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
               }
             ]
           },
@@ -145,11 +153,11 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Sites up",
+      "title": "Websites up (count)",
       "gridPos": {
-        "x": 6,
+        "x": 12,
         "y": 2,
-        "w": 6,
+        "w": 12,
         "h": 4
       },
       "datasource": {
@@ -179,7 +187,55 @@
           "item": {
             "filter": "Site: up, %"
           },
-          "functions": [],
+          "functions": [
+            {
+              "def": {
+                "name": "sumSeries",
+                "category": "Aggregate",
+                "params": [],
+                "defaultParams": []
+              },
+              "params": [],
+              "text": "sumSeries()",
+              "added": false
+            },
+            {
+              "def": {
+                "name": "scale",
+                "category": "Transform",
+                "params": [
+                  {
+                    "name": "factor",
+                    "type": "float"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "params": [
+                0.01
+              ],
+              "text": "scale(0.01)",
+              "added": false
+            },
+            {
+              "def": {
+                "name": "setAlias",
+                "category": "Alias",
+                "params": [
+                  {
+                    "name": "alias",
+                    "type": "string"
+                  }
+                ],
+                "defaultParams": []
+              },
+              "params": [
+                "sites up"
+              ],
+              "text": "setAlias(sites up)",
+              "added": false
+            }
+          ],
           "options": {
             "showDisabledItems": false,
             "skipEmptyValues": false,
@@ -214,29 +270,18 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "red",
                 "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
               }
             ]
           },
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "100": {
-                  "text": "UP",
-                  "color": "green",
-                  "index": 0
-                },
-                "0": {
-                  "text": "DOWN",
-                  "color": "red",
-                  "index": 1
-                }
-              }
-            }
-          ],
-          "noValue": "collecting data..."
+          "mappings": [],
+          "noValue": "collecting data...",
+          "decimals": 0
         },
         "overrides": []
       }
