@@ -1,0 +1,17 @@
+# secrets and local state - never commit
+.env
+*.env
+!*.env.example
+*.psk
+*.key
+*.pem
+*.p12
+*.crt
+secrets.json
+zbx_secrets.json
+# python / editor noise
+__pycache__/
+*.pyc
+*.bak*
+.vscode/
+.idea/

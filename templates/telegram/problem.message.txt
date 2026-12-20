@@ -1,0 +1,10 @@
+{EVENT.NAME}
+
+🎯 Target: {$SITE.URL}
+🖥 Host: {HOST.NAME}
+🚨 Detail: {EVENT.OPDATA}
+⚠️ Severity: {EVENT.SEVERITY}
+▶️ Started: {EVENT.DATE} {EVENT.TIME}
+📊 Dashboard: https://grafana.example.com/d/overview
+
+🔗 Incident: https://zabbix.example.com/tr_events.php?triggerid={TRIGGER.ID}&eventid={EVENT.ID}

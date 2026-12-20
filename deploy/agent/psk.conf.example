@@ -1,0 +1,11 @@
+# /etc/zabbix/zabbix_agent2.d/psk.conf   (Linux)   |   merge into zabbix_agent2.conf on Windows
+# One identity + one key per host: if a key leaks, rotate one host, not the estate.
+TLSConnect=psk
+TLSAccept=psk
+TLSPSKIdentity=psk-<HOSTNAME>
+TLSPSKFile=/etc/zabbix/agent.psk       # 600, owned by zabbix; contains the hex key only
+
+# in zabbix_agent2.conf
+Server=127.0.0.1                       # no passive checks
+ServerActive=203.0.113.10:10051        # the proxy
+Hostname=<HOSTNAME>                    # exactly the host name in Zabbix

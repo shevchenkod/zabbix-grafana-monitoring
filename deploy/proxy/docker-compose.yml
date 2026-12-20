@@ -1,0 +1,44 @@
+# Zabbix proxy (active mode, PSK) plus a "checker" agent2 container.
+# All agentless checks (HTTP, ping, TCP, SSL, whois, VMware) leave from the proxy host,
+# so one public IP is enough to allow at the client side.
+# Reference file: adapt versions before use.
+services:
+  zabbix-proxy:
+    image: zabbix/zabbix-proxy-sqlite3:alpine-7.0.32
+    container_name: zabbix-proxy
+    restart: unless-stopped
+    environment:
+      ZBX_PROXYMODE: 0                      # 0 = active: the proxy connects to the server
+      ZBX_HOSTNAME: proxy-1                 # must match the proxy name in Zabbix
+      ZBX_SERVER_HOST: zabbix.example.com
+      ZBX_TLSCONNECT: psk
+      ZBX_TLSPSKIDENTITY: proxy-1
+      ZBX_TLSPSKFILE: /var/lib/zabbix/enc/proxy.psk
+      ZBX_CONFIGFREQUENCY: 60
+      ZBX_STARTPINGERS: 4
+      ZBX_STARTPOLLERS: 5
+      ZBX_STARTHTTPPOLLERS: 5
+      ZBX_STARTVMWARECOLLECTORS: 2          # needed for ESXi / vCenter
+      ZBX_VMWAREFREQUENCY: 60
+      ZBX_VMWAREPERFFREQUENCY: 60
+      ZBX_VMWARECACHESIZE: 32M
+      ZBX_CACHESIZE: 128M                   # too small = crash loop every few minutes
+      ZBX_TIMEOUT: 10
+    volumes: [./enc:/var/lib/zabbix/enc:ro, proxydb:/var/lib/zabbix/db_data]
+    ports: ["10051:10051"]                  # agents connect here; restrict in the firewall
+
+  zabbix-agent2:                            # "checker": runs the custom UserParameters below
+    build: .
+    image: local/zabbix-agent2-checker
+    container_name: zabbix-agent2
+    restart: unless-stopped
+    environment:
+      ZBX_HOSTNAME: proxy-1-checker
+      ZBX_SERVER_HOST: zabbix-proxy
+      ZBX_PASSIVE_ALLOW: "true"
+      ZBX_ACTIVE_ALLOW: "false"
+      ZBX_TIMEOUT: 30
+    volumes:
+      - ./domain-expiry.sh:/usr/local/bin/domain-expiry.sh:ro
+      - ./agent2/checker.conf:/etc/zabbix/zabbix_agentd.d/checker.conf:ro
+volumes: {proxydb: {}}

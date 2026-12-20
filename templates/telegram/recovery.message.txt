@@ -1,0 +1,9 @@
+{EVENT.NAME}
+
+🎯 Target: {$SITE.URL}
+🖥 Host: {HOST.NAME}
+▶️ Started: {EVENT.DATE} {EVENT.TIME}
+⏹ Ended: {EVENT.RECOVERY.DATE} {EVENT.RECOVERY.TIME}
+⏱ Length: {EVENT.DURATION}
+
+🔗 Incident: https://zabbix.example.com/tr_events.php?triggerid={TRIGGER.ID}&eventid={EVENT.ID}
