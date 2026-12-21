@@ -21,6 +21,12 @@
 
 </div>
 
+<p align="center">
+  <img src="docs/screenshots/grafana-overview.png" alt="Overview dashboard: one tile per server, websites up, open problems" width="100%"/>
+</p>
+
+<p align="center"><sub>The <code>overview</code> dashboard from this repository on live data from our own servers and sites, December 2026. Host names and domains are replaced.</sub></p>
+
 ---
 
 ## 🎯 What this is
@@ -87,6 +93,27 @@ graph TB
     WD -.->|"checks server, web, Grafana"| ZS
     WD -->|"direct to Bot API"| TG
 ```
+
+## 📊 In production
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <b>Servers</b><br/>
+      Agent, CPU, RAM, disk and uptime for every server, then one server in detail
+      <br/><br/>
+      <img src="docs/screenshots/grafana-servers.png" alt="Servers dashboard"/>
+    </td>
+    <td align="center" width="50%">
+      <b>Websites</b><br/>
+      Availability, days left on TLS certificates and domains, response time, open problems
+      <br/><br/>
+      <img src="docs/screenshots/grafana-websites.png" alt="Websites dashboard"/>
+    </td>
+  </tr>
+</table>
+
+The three dashboards in [`dashboards/`](dashboards/) were imported into the production Grafana with only the host-group filter changed, and captured on live data from 15 servers and their websites. The open problems are real ones from that day: two domains close to expiry, an invalid certificate, pending security updates and two hosts whose agents report fine while ping fails.
 
 ## 🧠 Three engineering decisions
 

@@ -525,7 +525,7 @@
         "x": 0,
         "y": 13,
         "w": 4,
-        "h": 4
+        "h": 8
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
@@ -637,7 +637,7 @@
         "x": 4,
         "y": 13,
         "w": 4,
-        "h": 6
+        "h": 8
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
@@ -726,7 +726,7 @@
         "x": 8,
         "y": 13,
         "w": 4,
-        "h": 6
+        "h": 8
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
@@ -815,7 +815,7 @@
         "x": 12,
         "y": 13,
         "w": 4,
-        "h": 6
+        "h": 8
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
@@ -904,7 +904,7 @@
         "x": 16,
         "y": 13,
         "w": 8,
-        "h": 6
+        "h": 8
       },
       "datasource": {
         "type": "alexanderzobnin-zabbix-datasource",
@@ -1097,7 +1097,7 @@
       "title": "Open problems",
       "gridPos": {
         "x": 0,
-        "y": 19,
+        "y": 21,
         "w": 24,
         "h": 8
       },
