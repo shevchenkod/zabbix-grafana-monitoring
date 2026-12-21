@@ -53,7 +53,8 @@ Two numbers in a VM table look alarming and usually are not.
 - VM disk percent is datastore allocation: committed divided by committed plus uncommitted. Thick provisioned
   disks sit at 97 to 100 percent forever. Real guest fill comes from the guest agent (`vfs.fs.size[/,pused]`).
 - VM RAM percent is memory the host holds for the VM. After first touch it stays high, whatever the guest does.
-  Ballooning and swap at 0 means the host is fine.
+  Zero ballooning and swapping means the host is not under memory pressure right now; check CPU ready,
+  storage latency and trends as well before calling the host healthy.
 
 Alert on the guest agent's own disk and memory items, plus datastore free space and host-level memory pressure
 (ballooning, swapping), not on those two columns. See [telegram-alerts.md](telegram-alerts.md).

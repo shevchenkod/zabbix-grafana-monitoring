@@ -1,25 +1,8 @@
-<div align="center">
+# Zabbix + Grafana Monitoring
 
-# 📡 Zabbix + Grafana Monitoring
+Distributed monitoring for mixed infrastructure, with encrypted agents and Telegram alerts that are worth reading.
 
-**Distributed monitoring for mixed infrastructure, with encrypted agents and Telegram alerts that are worth reading.**
-
-![Zabbix](https://img.shields.io/badge/Zabbix-7.0_LTS-D40000?style=for-the-badge&logo=zabbix&logoColor=white)
-![Grafana](https://img.shields.io/badge/Grafana-12-F46800?style=for-the-badge&logo=grafana&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?style=for-the-badge&logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Telegram](https://img.shields.io/badge/Alerts-Telegram-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)
-[![CI](https://img.shields.io/github/actions/workflow/status/shevchenkod/zabbix-grafana-monitoring/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/shevchenkod/zabbix-grafana-monitoring/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
-
-</div>
-
-<div align="center">
-
-| 📊 **3** example dashboards | 🐍 **6** Python scripts | 📘 **8** runbooks | 🛡 **1** external watchdog | 🔐 **PSK** on every remote agent |
-|:-:|:-:|:-:|:-:|:-:|
-
-</div>
+[![CI](https://img.shields.io/github/actions/workflow/status/shevchenkod/zabbix-grafana-monitoring/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/shevchenkod/zabbix-grafana-monitoring/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
 <p align="center">
   <img src="docs/screenshots/grafana-overview.png" alt="Overview dashboard: one tile per server, websites up, open problems" width="100%"/>
@@ -27,9 +10,7 @@
 
 <p align="center"><sub>The <code>overview</code> dashboard from this repository on live data from our own servers and sites, December 2026. Host names and domains are replaced.</sub></p>
 
----
-
-## 🎯 What this is
+## What this is
 
 A practical kit for watching a mixed estate from one place: Linux and Windows servers, ESXi hosts, websites and
 TLS certificates, domain expiry, network devices and the odd GSM gateway or PBX. Zabbix 7.0 LTS collects,
@@ -49,7 +30,28 @@ a lab server first.
 | Grafana | overview, per-server cards, summary tables, navigation, fixed dashboard UIDs |
 | Alerts | Telegram message format, severity routing, and a watchdog for the monitor itself |
 
-## 🏗️ Architecture
+## In production
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <b>Servers</b><br/>
+      Agent, CPU, RAM, disk and uptime for every server, then one server in detail
+      <br/><br/>
+      <img src="docs/screenshots/grafana-servers.png" alt="Servers dashboard"/>
+    </td>
+    <td align="center" width="50%">
+      <b>Websites</b><br/>
+      Availability, days left on TLS certificates and domains, response time, open problems
+      <br/><br/>
+      <img src="docs/screenshots/grafana-websites.png" alt="Websites dashboard"/>
+    </td>
+  </tr>
+</table>
+
+The three dashboards in [`dashboards/`](dashboards/) were imported into the production Grafana with only the host-group filter changed, and captured on live data from 15 servers and their websites. The open problems are real ones from that day: two domains close to expiry, an invalid certificate, pending security updates and two hosts whose agents report fine while ping fails.
+
+## Architecture
 
 ```mermaid
 graph TB
@@ -94,28 +96,7 @@ graph TB
     WD -->|"direct to Bot API"| TG
 ```
 
-## 📊 In production
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <b>Servers</b><br/>
-      Agent, CPU, RAM, disk and uptime for every server, then one server in detail
-      <br/><br/>
-      <img src="docs/screenshots/grafana-servers.png" alt="Servers dashboard"/>
-    </td>
-    <td align="center" width="50%">
-      <b>Websites</b><br/>
-      Availability, days left on TLS certificates and domains, response time, open problems
-      <br/><br/>
-      <img src="docs/screenshots/grafana-websites.png" alt="Websites dashboard"/>
-    </td>
-  </tr>
-</table>
-
-The three dashboards in [`dashboards/`](dashboards/) were imported into the production Grafana with only the host-group filter changed, and captured on live data from 15 servers and their websites. The open problems are real ones from that day: two domains close to expiry, an invalid certificate, pending security updates and two hosts whose agents report fine while ping fails.
-
-## 🧠 Three engineering decisions
+## Three engineering decisions
 
 | Decision | Why |
 |---|---|
@@ -123,7 +104,7 @@ The three dashboards in [`dashboards/`](dashboards/) were imported into the prod
 | **Quiet by design** | Three failures in a row before a site is down, non-overlapping Warning and High ranges, only High and above plus explicitly tagged triggers reach the chat, and one message per problem with the real error in it. |
 | **The monitor is monitored from outside** | A watchdog on another host checks the Zabbix web UI, the trapper port and Grafana, and talks to Telegram directly. When Zabbix or its database dies, something other than Zabbix says so. |
 
-## 🧱 Components and versions
+## Components and versions
 
 Target versions, the ones the files are written against. A clean-install run on exactly these versions has not
 yet been recorded here.
@@ -137,7 +118,7 @@ yet been recorded here.
 | Grafana Zabbix app | 6.9.1 | pinned in the compose file |
 | Telegram | Bot API | built-in Zabbix media type |
 
-## 🚀 Quick start
+## Quick start
 
 1. Server: copy `deploy/server/env.example` to `.env`, fill it in, `docker compose up -d`. Put a TLS reverse proxy
    with an IP allowlist in front. Details in `docs/install-server-proxy.md`.
@@ -151,7 +132,7 @@ yet been recorded here.
 
 The scripts read `ZABBIX_URL` and `ZABBIX_TOKEN` from the environment and never write secrets to disk.
 
-## 🔔 What a good alert looks like
+## What a good alert looks like
 
 One message, one problem, enough to decide without opening anything:
 
@@ -179,7 +160,7 @@ When it clears, a short message follows with start, end and duration. Properties
 
 `docs/telegram-alerts.md` also explains why a VM at 97 percent disk or RAM may be perfectly healthy.
 
-## 📂 Repository layout
+## Repository layout
 
 ```text
 docs/         install, agents, ESXi, websites, devices, Telegram, Grafana, onboarding checklist
@@ -189,7 +170,7 @@ scripts/      Zabbix API scripts: website template, add a site, disk alert actio
 dashboards/   three example Grafana dashboards with fixed UIDs
 ```
 
-## 📚 Documentation
+## Documentation
 
 | Topic | File |
 |---|---|
@@ -202,7 +183,7 @@ dashboards/   three example Grafana dashboards with fixed UIDs
 | Grafana dashboards | [docs/grafana-dashboards.md](docs/grafana-dashboards.md) |
 | Onboarding checklist | [docs/onboarding-checklist.md](docs/onboarding-checklist.md) |
 
-## ⚠️ Limitations
+## Limitations
 
 - The Python scripts and compose files are adapted from working originals but were not re-run after cleaning them
   up. CI checks syntax, shell lint, JSON, Compose files, Markdown and secrets, not a live deployment. Treat the
@@ -211,6 +192,6 @@ dashboards/   three example Grafana dashboards with fixed UIDs
   one environment, so they are not part of this repository.
 - Zabbix 7.0 is assumed throughout. Item and trigger names follow the stock 7.0 templates.
 
-## 📄 License
+## License
 
 MIT, see [LICENSE](LICENSE).
