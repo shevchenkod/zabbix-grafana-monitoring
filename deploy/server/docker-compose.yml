@@ -2,11 +2,15 @@
 # Put a TLS reverse proxy (Caddy, nginx, Traefik) in front of zabbix-web and grafana,
 # and restrict access there (IP allowlist and/or client certificates).
 # Reference file: adapt versions and paths before use. Copy env.example to .env first.
+# Each service gets only the variables it needs (no env_file), so e.g. Grafana never sees the database password.
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
-    env_file: .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
@@ -16,9 +20,11 @@ services:
   zabbix-server:
     image: zabbix/zabbix-server-pgsql:${ZBX_VERSION}
     restart: unless-stopped
-    env_file: .env
     environment:
       DB_SERVER_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
       ZBX_CACHESIZE: 64M
       ZBX_STARTPOLLERS: 5
     ports: ["10051:10051"]          # only the proxy needs this; restrict in the firewall
@@ -30,9 +36,11 @@ services:
   zabbix-web:
     image: zabbix/zabbix-web-nginx-pgsql:${ZBX_VERSION}
     restart: unless-stopped
-    env_file: .env
     environment:
       DB_SERVER_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
       ZBX_SERVER_HOST: zabbix-server
       ZBX_SERVER_NAME: Monitoring
       PHP_TZ: Europe/Warsaw
@@ -42,8 +50,9 @@ services:
   grafana:
     image: grafana/grafana-oss:12.4.3
     restart: unless-stopped
-    env_file: .env
     environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?set in .env}
+      ZBX_GRAFANA_TOKEN: ${ZBX_GRAFANA_TOKEN:?set in .env}   # read by the data source provisioning
       GF_SERVER_ROOT_URL: https://grafana.example.com/
       GF_SECURITY_ADMIN_USER: admin
       GF_PLUGINS_PREINSTALL_SYNC: alexanderzobnin-zabbix-app@6.9.1

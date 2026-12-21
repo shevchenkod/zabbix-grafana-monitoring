@@ -61,7 +61,7 @@ fires when the proxy host itself is gone.
 
 ## Avoiding noise
 
-- Require several consecutive failures (`min(...,#3)`) instead of reacting to a single sample.
+- Require several consecutive failures with `count(item,#3,"gt",0)=3` instead of reacting to a single sample (unlike `min(...,#3)`, it does not fire on the first sample of a new host).
 - Keep Warning and High ranges separate so the Warning closes when High fires; use trigger dependencies for
   real cause and effect, such as service checks depending on the host being up.
 - Do not alert on "no data" for things that run hourly unless the window is a full day.

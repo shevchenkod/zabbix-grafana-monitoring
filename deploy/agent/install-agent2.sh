@@ -22,11 +22,15 @@ export DEBIAN_FRONTEND=noninteractive
 . /etc/os-release
 
 if ! dpkg -l zabbix-agent2 2>/dev/null | grep -q '^ii'; then
+  deb=$(mktemp /tmp/zbx-release.XXXXXX)
+  trap 'rm -f "$deb"' EXIT
+  ok=0
   for V in "$VERSION_ID" "24.04"; do
     U="https://repo.zabbix.com/zabbix/7.0/${ID}/pool/main/z/zabbix-release/zabbix-release_latest_7.0+${ID}${V}_all.deb"
-    if curl -fsSL -o /tmp/zbx-release.deb "$U"; then echo "repo: ${ID} ${V}"; break; fi
+    if curl -fsSL -o "$deb" "$U"; then echo "repo: ${ID} ${V}"; ok=1; break; fi
   done
-  dpkg -i /tmp/zbx-release.deb >/dev/null && rm -f /tmp/zbx-release.deb
+  [ "$ok" = 1 ] || { echo "could not download the Zabbix repository package" >&2; exit 1; }
+  dpkg -i "$deb" >/dev/null
   apt-get update -qq
   apt-get install -y -qq zabbix-agent2
 fi

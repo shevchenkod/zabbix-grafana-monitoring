@@ -7,6 +7,7 @@ problem and recovery messages to the same users. Set USER_IDS to your alert reci
 import zbx_lib as z
 
 NAME = "Disk space critical -> Telegram"
+MEDIATYPE = "Telegram"  # name of the Telegram media type in Zabbix
 USER_IDS = ["1"]  # Zabbix user ids that have a Telegram media entry
 
 
@@ -15,7 +16,11 @@ def main():
         print("exists, skipped")
         return
     users = [{"userid": u} for u in USER_IDS]
-    msg = {"default_msg": "1", "mediatypeid": "0"}  # 0 = all media types of the user
+    # send through the Telegram media type only (not "all media types" of the user)
+    mt = z.api("mediatype.get", {"filter": {"name": MEDIATYPE}, "output": ["mediatypeid"]})
+    if not mt:
+        raise SystemExit(f'media type "{MEDIATYPE}" not found: create it first (docs/telegram-alerts.md)')
+    msg = {"default_msg": "1", "mediatypeid": mt[0]["mediatypeid"]}
     res = z.api("action.create", {
         "name": NAME, "eventsource": 0, "status": 0, "esc_period": "1h",
         "pause_suppressed": 1, "notify_if_canceled": 1,

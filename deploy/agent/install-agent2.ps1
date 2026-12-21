@@ -12,15 +12,21 @@ $ErrorActionPreference = 'Stop'
 $dir = 'C:\Program Files\Zabbix Agent 2'
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 $pskFile = Join-Path $dir 'agent.psk'
+# Create the file empty, restrict it, and only then write the secret into it.
+# Well-known SIDs (SYSTEM, Administrators) work on every Windows language.
+New-Item -ItemType File -Force -Path $pskFile | Out-Null
+& icacls.exe $pskFile /inheritance:r /grant:r '*S-1-5-18:(R)' '*S-1-5-32-544:(F)' | Out-Null
+if ($LASTEXITCODE -ne 0) {
+  Remove-Item -Force $pskFile -ErrorAction SilentlyContinue
+  throw "icacls failed ($LASTEXITCODE): PSK file not created"
+}
 Set-Content -Path $pskFile -Value $Psk -NoNewline -Encoding ascii
-# only SYSTEM and Administrators may read the key
-icacls $pskFile /inheritance:r /grant:r "SYSTEM:(R)" "Administrators:(F)" | Out-Null
 
-$args = @('/i', "`"$Msi`"", '/qn',
+$msiArgs = @('/i', "`"$Msi`"", '/qn',
   "SERVERACTIVE=$Proxy", "HOSTNAME=$HostName",
   'TLSCONNECT=psk', 'TLSACCEPT=psk', "TLSPSKIDENTITY=psk-$HostName", "TLSPSKFILE=`"$pskFile`"",
   'ENABLEPATH=1')
-$p = Start-Process msiexec.exe -ArgumentList $args -Wait -PassThru
+$p = Start-Process msiexec.exe -ArgumentList $msiArgs -Wait -PassThru
 if ($p.ExitCode -ne 0) { throw "msiexec failed: $($p.ExitCode)" }
 
 # Active-only: make sure no Server= line is left, so the agent accepts no incoming checks

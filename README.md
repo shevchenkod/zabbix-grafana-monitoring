@@ -16,7 +16,7 @@
 
 <div align="center">
 
-| 📊 **3** example dashboards | 🐍 **6** Python scripts | 📘 **8** runbooks | 🛡 **1** external watchdog | 🔐 **PSK** on every agent |
+| 📊 **3** example dashboards | 🐍 **6** Python scripts | 📘 **8** runbooks | 🛡 **1** external watchdog | 🔐 **PSK** on every remote agent |
 |:-:|:-:|:-:|:-:|:-:|
 
 </div>

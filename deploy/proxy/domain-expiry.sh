@@ -1,7 +1,8 @@
 #!/bin/sh
 # Zabbix UserParameter: domain registration facts from whois (RDAP fallback).
 # Usage: domain-expiry.sh example.com [days|expiry|created|json]
-#   days    (default) integer days until expiry (floor, negative = already expired),
+#   days    (default) integer days until expiry (floor of the full timestamp difference, negative =
+#           already expired, never below -9998),
 #           -9999 = could not determine (a reserved value that no real expiry can reach)
 #   expiry  expiry date as unix timestamp, 0 = could not determine
 #   created registration (creation) date as unix timestamp, 0 = could not determine
@@ -15,24 +16,40 @@ if fresh "$c"; then out=$(cat "$c")
 else out=$(timeout 15 whois "$d" 2>/dev/null); [ -n "$out" ] && printf '%s\n' "$out" > "$c"; fi
 rdap() { fresh "$rc" || timeout 12 curl -sL "https://rdap.org/domain/$d" > "$rc" 2>/dev/null; jq -r "$1" "$rc" 2>/dev/null; }
 
-# days_left <unix ts>: whole days until the timestamp, rounded down (so 12 hours past expiry is -1, not 0)
+# days_left <unix ts>: whole days until the timestamp, rounded down (so 12 hours past expiry is -1, not 0).
+# The full timestamp is compared, the floor to whole days happens only here. An expired domain is
+# negative but never reaches -9999, which is reserved for "unknown".
 days_left() {
   diff=$(( $1 - $(date +%s) ))
-  if [ "$diff" -ge 0 ]; then echo $(( diff / 86400 )); else echo $(( -((-diff + 86399) / 86400) )); fi
+  if [ "$diff" -ge 0 ]; then n=$(( diff / 86400 )); else n=$(( -((-diff + 86399) / 86400) )); fi
+  [ "$n" -le -9999 ] && n=-9998
+  echo "$n"
 }
 
-# date_ts <label regex> <rdap eventAction>: unix timestamp or empty
+# parse_ts <raw date text>: unix timestamp or empty. Keeps the time of day when the text has one
+# (ISO 8601 such as 2025-03-02T10:00:00Z or 2025-03-02 10:00:00); a time without a zone is read as UTC.
+# A date without a time is read as 00:00 UTC.
+parse_ts() {
+  r="$1"; [ -z "$r" ] && return
+  case "$r" in
+    [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9][T\ ][0-9][0-9]:[0-9][0-9]*)
+      t=$(TZ=UTC date -d "$r" +%s 2>/dev/null) && { echo "$t"; return; } ;;
+  esac
+  # normalise to YYYY-MM-DD
+  day=$(printf '%s' "$r" | sed -nE 's/^([0-9]{4})[-.\/]([0-9]{2})[-.\/]([0-9]{2}).*/\1-\2-\3/p')
+  [ -z "$day" ] && day=$(printf '%s' "$r" | sed -nE 's/^([0-9]{2})[-.\/]([0-9]{2})[-.\/]([0-9]{4}).*/\3-\2-\1/p')
+  # other textual formats (e.g. 02-Mar-2025): let date parse them
+  [ -z "$day" ] && day=$(TZ=UTC date -d "$r" +%Y-%m-%d 2>/dev/null)
+  [ -n "$day" ] && TZ=UTC date -d "$day" +%s 2>/dev/null
+}
+
+# date_ts <label regex> <rdap eventAction>: unix timestamp or empty (whois first, RDAP as fallback)
 date_ts() {
   line=$(printf '%s\n' "$out" | grep -iE "^[[:space:]]*($1)[[:space:]]*:" | grep -viE 'option|registrar:' | head -1)
-  raw=$(printf '%s' "$line" | sed -E 's/^[^:]*:[[:space:]]*//')
-  # normalise to YYYY-MM-DD
-  day=$(printf '%s' "$raw" | sed -nE 's/^([0-9]{4})[-.\/]([0-9]{2})[-.\/]([0-9]{2}).*/\1-\2-\3/p')
-  [ -z "$day" ] && day=$(printf '%s' "$raw" | sed -nE 's/^([0-9]{2})[-.\/]([0-9]{2})[-.\/]([0-9]{4}).*/\3-\2-\1/p')
-  # other textual formats (e.g. 02-Mar-2025): let date parse them
-  [ -z "$day" ] && [ -n "$raw" ] && day=$(date -d "$raw" +%Y-%m-%d 2>/dev/null)
+  ts=$(parse_ts "$(printf '%s' "$line" | sed -E 's/^[^:]*:[[:space:]]*//')")
   # fallback: RDAP (covers TLDs without a whois server, e.g. .pro)
-  [ -z "$day" ] && day=$(rdap ".events[]? | select(.eventAction==\"$2\") | .eventDate" | head -1 | cut -c1-10)
-  [ -n "$day" ] && date -d "$day" +%s 2>/dev/null
+  [ -z "$ts" ] && ts=$(parse_ts "$(rdap ".events[]? | select(.eventAction==\"$2\") | .eventDate" | head -1)")
+  [ -n "$ts" ] && echo "$ts"
 }
 # common labels across registries (generic TLDs, ccTLDs with their own whois formats)
 EXP='registry expiry date|registrar registration expiration date|expiration date|expiry date|expires|expires on|expire|paid-till|renewal date|valid until|option expiration date'
